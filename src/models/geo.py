@@ -7,7 +7,7 @@ class Geo(Base):
     __tablename__ = "geo"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
     latitude: Mapped[float]
     longitude: Mapped[float]
     city: Mapped[str] = mapped_column(String(100))

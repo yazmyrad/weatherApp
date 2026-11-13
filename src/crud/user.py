@@ -1,6 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.models.geo import Geo
 from src.models.user import User
-from sqlalchemy import select
+from sqlalchemy import delete, select
+
+from src.models.weather import Weather
+
+from fastapi import BackgroundTasks
 
 async def get_or_create_by_google(
         db:  AsyncSession,
@@ -41,3 +46,7 @@ async def get_by_google_id(db: AsyncSession, google_id: str):
         .where(User.google_id == google_id)
     )
     return (await db.execute(q)).scalar_one_or_none()
+
+async def delete_user(db: AsyncSession, user_id: int) -> None:
+    await db.execute(delete(User).where(User.id == user_id))
+    await db.commit()   

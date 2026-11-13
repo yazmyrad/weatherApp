@@ -32,8 +32,6 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 settings = get_settings()
 
-app = FastAPI(lifespan=lifespan)
-
 app.add_middleware(
     SessionMiddleware,
     secret_key=settings.jwt.secret_key.get_secret_value(),

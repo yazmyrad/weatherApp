@@ -8,7 +8,7 @@ class Weather(Base):
     __tablename__ = "weather"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     temp: Mapped[float]
     humidity: Mapped[float]
     windspeed: Mapped[float]

@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 import jwt
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,7 +9,7 @@ from typing import Annotated
 import logging
 
 from src.api.deps import get_current_user
-from src.crud.user import get_or_create_by_google
+from src.crud.user import delete_user, get_or_create_by_google
 from src.core.security import create_token
 from src.core.oauth import oauth
 from src.core.database import get_db
@@ -106,3 +106,17 @@ async def refresh_access_token(
         return {"access_token": new_access_token}
     except:
         raise HTTPException(401, detail="Unauthorized")
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_my_account(
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    await delete_user(db, user.id)
+
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.delete_cookie(
+        key="refresh_token",
+        path="/api/v1/auth/google/refresh",
+    )
+    return response
