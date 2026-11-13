@@ -19,12 +19,6 @@ async def save_location(
     await db.refresh(exists)
     return exists
 
-async def get_location(
-        db: AsyncSession, 
-        user_id: int
-    )->Geo | None:
-    q = (
-        select(Geo)
-        .where(Geo.user_id == user_id)
-    )
+async def get_location(db: AsyncSession, user_id: int) -> Geo | None:
+    q = select(Geo).where(Geo.user_id == user_id)
     return (await db.execute(q)).scalar_one_or_none()

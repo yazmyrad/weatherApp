@@ -28,8 +28,8 @@ async def fetch_geo_from_location(
     
     data = response.json()
     parsed_data = GeoDataOut(
-        city=data['features'][0]['properties']['city'],
-        country=data['features'][0]['properties']['country'],
+        city=data['results'][0]['city'],
+        country=data['results'][0]['country'],
         latitude=lat,
         longitude=lon,
     )
@@ -84,10 +84,7 @@ async def upsert_location_coords(
     geo = await save_location(db, user.id, result)
     return GeoDataOut.model_validate(geo)
 
-async def fetch_geo(
-        db: AsyncSession, 
-        user: User
-)->GeoDataOut:
+async def fetch_geo(db: AsyncSession, user: User):
     geo = await get_location(db, user.id)
     if geo is None:
         raise HTTPException(404, "No location set")

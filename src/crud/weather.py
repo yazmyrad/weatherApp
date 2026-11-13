@@ -7,11 +7,11 @@ from src.schemas.weather import CurrentWeatherSchema
 from datetime import datetime
 
 async def save_record(
-        db: AsyncSession, 
-        user_id: int, 
-        data: CurrentWeatherSchema, 
-        is_forecast: bool = False
-    )->Weather:
+    db: AsyncSession, 
+    user_id: int, 
+    data: CurrentWeatherSchema, 
+    is_forecast: bool = False
+)->Weather:
     record = Weather(user_id=user_id, is_forecast=is_forecast, **data.model_dump())
     db.add(record)
     await db.commit()
@@ -19,10 +19,8 @@ async def save_record(
     return record
 
 async def get_latest(
-        db: AsyncSession, 
-        user_id: int,
-        is_forecast: bool = False
-    )->Weather | None:
+    db: AsyncSession, user_id: int, is_forecast: bool = False
+)->Weather | None:
     q = (
         select(Weather)
         .where(Weather.user_id == user_id, Weather.is_forecast == is_forecast)

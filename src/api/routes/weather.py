@@ -19,11 +19,11 @@ router = APIRouter(prefix="/weather", tags=["weather"])
 Endpoint to get current weather conditions
 '''
 @router.get("/current", response_model=CurrentWeatherSchema)
-async def current_weather(
+async def current(
     settings: Annotated[Settings, Depends(get_settings)],
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[AsyncSession, Depends(get_db)]
-    ):
+):
     return await weather.fetch_current_from_db(settings, user, db)
 
 '''

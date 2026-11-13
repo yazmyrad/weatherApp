@@ -1,4 +1,5 @@
 import json
+import logging
 from typing import List
 
 import httpx
@@ -14,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.models.weather import Weather
 from src.schemas.weather import CurrentWeatherSchema
 from src.services.geodata import fetch_geo
+logger = logging.getLogger(__name__)
 
 async def fetch_current(
         lat:float, 
@@ -43,10 +45,8 @@ async def fetch_current(
     return result
 
 async def fetch_current_from_db(
-        settings: Settings,
-        user: User,
-        db: AsyncSession, 
-    )->CurrentWeatherSchema:
+    settings: Settings, user: User, db: AsyncSession
+)->CurrentWeatherSchema:
     weather = await get_latest(db, user.id, False)
     if weather is None:
         location = await fetch_geo(db, user)

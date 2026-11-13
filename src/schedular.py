@@ -21,12 +21,11 @@ async def fetch_all_users_with_location(db: AsyncSession) -> list[tuple[int, flo
     return list(result.all())
 
 async def fetch_current_weather_for_users():
-    
     async with SessionLocal() as db:
         users = await fetch_all_users_with_location(db)
         for id, lat, lon in users:
             try:
                 weather = await fetch_current(lat, lon, settings=get_settings())
-                await save_record(db, id, weather)
+                _ = await save_record(db, id, weather)
             except Exception:
                 logger.exception(f"Weather featch failed for user with id {id}")
