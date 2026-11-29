@@ -1,7 +1,7 @@
 from typing import List
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from src.models.weather import Weather
 from src.schemas.weather import CurrentWeatherSchema
 from datetime import datetime
@@ -17,6 +17,13 @@ async def save_record(
     await db.commit()
     await db.refresh(record)
     return record
+
+async def delete_older_than(db: AsyncSession, cutoff: datetime) -> int:
+    result = await db.execute(
+        delete(Weather).where(Weather.fetched_at < cutoff)
+    )
+    await db.commit()
+    return result.rowcount
 
 async def get_latest(
     db: AsyncSession, user_id: int, is_forecast: bool = False

@@ -9,7 +9,7 @@ from src.core.config import get_settings
 from src.core.database import engine
 from src.models import Base
 from src.api.routes import main_router
-from src.schedular import fetch_current_weather_for_users
+from src.schedular import delete_old_weather_data, fetch_current_weather_for_users
 from src.models import Base
 
 logging.basicConfig(
@@ -25,6 +25,11 @@ async def lifespan(app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
 
     scheduler.add_job(fetch_current_weather_for_users, "interval", minutes=30)
+    scheduler.add_job(
+        delete_old_weather_data,
+        "cron", hour=3, minute=0,     
+        id="weather_cleanup",
+    )
     scheduler.start()
     yield
     scheduler.shutdown()
