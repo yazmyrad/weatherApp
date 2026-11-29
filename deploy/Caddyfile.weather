@@ -6,6 +6,5 @@ weather-api.ontuc.com {
 
 weather.ontuc.com {
 	encode zstd gzip
-	redir / https://weather-api.ontuc.com/docs
-	reverse_proxy weather-api:8000
+	reverse_proxy weather-web:80
 }
