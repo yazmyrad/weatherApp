@@ -1,20 +1,23 @@
+# Runs next to the stack in /opt/naebka on the same server: that stack's Caddy terminates TLS for
+# weather.ontuc.com and weather-api.ontuc.com and proxies to this container over the shared network.
 services:
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: src/Dockerfile
     restart: always
     env_file: .env.prod
     volumes: [appdata:/data]
     expose: ["8000"]
+    mem_limit: 256m
+    networks:
+      edge:
+        aliases: [weather-api]
 
-  nginx:
-    image: nginx:1.27-alpine
-    restart: always
-    ports: ["80:80", "443:443"]
-    depends_on: [api]
-    volumes:
-      - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      - /etc/letsencrypt:/etc/letsencrypt:ro
-      - ./certbot-www:/var/www/certbot:ro
+networks:
+  edge:
+    name: naebka_default
+    external: true
 
 volumes:
   appdata:

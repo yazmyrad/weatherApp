@@ -1,0 +1,11 @@
+# Added to /opt/naebka/Caddyfile on the server. HAProxy (/opt/naebka/haproxy.cfg) must route these SNI names to Caddy.
+weather-api.ontuc.com {
+	encode zstd gzip
+	reverse_proxy weather-api:8000
+}
+
+weather.ontuc.com {
+	encode zstd gzip
+	redir / https://weather-api.ontuc.com/docs
+	reverse_proxy weather-api:8000
+}

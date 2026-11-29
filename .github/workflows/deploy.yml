@@ -1,0 +1,34 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          ENV_PROD: ${{ secrets.ENV_PROD }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          envs: ENV_PROD
+          script: |
+            set -e
+            cd /opt/weatherApp
+            git fetch --all
+            git reset --hard origin/main
+            if [ -n "$ENV_PROD" ]; then
+              printf '%s\n' "$ENV_PROD" > .env.prod
+              chmod 600 .env.prod
+            fi
+            test -s .env.prod
+            docker compose up -d --build --remove-orphans
+            docker image prune -f
