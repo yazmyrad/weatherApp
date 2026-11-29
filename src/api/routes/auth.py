@@ -19,6 +19,7 @@ from src.models.user import User
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/auth/google", tags=["authentication"])
 settings = get_settings()
+REFRESH_TOKEN_TTL = timedelta(days=30)
 
 @router.get("/login")
 async def google_login(request: Request):
@@ -29,7 +30,7 @@ async def google_login(request: Request):
 @router.post("/logout", status_code=204)
 async def google_logout(response: Response):
     response.delete_cookie(
-        key="refresh_taken", 
+        key="refresh_token", 
         path="/api/v1/auth/google/refresh",
     )
 
@@ -55,8 +56,8 @@ async def google_callback(request: Request, db: Annotated[AsyncSession, Depends(
         user = await get_or_create_by_google(db, google_id, email, name)
         
         # Create token and redirect
-        access_token = create_token(user_id=user.id, expires_delta=timedelta(minutes=2))
-        refresh_token = create_token(user_id=user.id, expires_delta=timedelta(minutes=5), refresh=True)
+        access_token = create_token(user_id=user.id)
+        refresh_token = create_token(user_id=user.id, expires_delta=REFRESH_TOKEN_TTL, refresh=True)
         
         redirect_url = f"{settings.domain.url}/auth/callback#token={access_token}"
 
@@ -66,9 +67,9 @@ async def google_callback(request: Request, db: Annotated[AsyncSession, Depends(
             key="refresh_token",
             value=refresh_token,
             httponly=True,      
-            secure=False,       # Set to True in production (HTTPS)
+            secure=settings.domain.url.startswith("https://"),
             samesite="lax",     # Protects against CSRF
-            max_age=5*60, # 30 days - 30 * 24 * 60 * 60
+            max_age=int(REFRESH_TOKEN_TTL.total_seconds()),
             path="/api/v1/auth/google/refresh"
         )
         
@@ -102,7 +103,7 @@ async def refresh_access_token(
             raise
 
         user = await db.get_one(User, int(user_id))
-        new_access_token = create_token(user_id=user.id, expires_delta=timedelta(minutes=2))
+        new_access_token = create_token(user_id=user.id)
         return {"access_token": new_access_token}
     except:
         raise HTTPException(401, detail="Unauthorized")
