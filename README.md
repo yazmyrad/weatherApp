@@ -13,7 +13,7 @@ Async FastAPI service with JWT-protected user accounts and weather data
 
 ## Features
 
-- **Auth:** registration, login, <bcrypt|argon2> password hashing, JWT access tokens
+- **Auth:** registration, login, Google auth, JWT access tokens
 - **Per-user data isolation** on protected routes
 - **Weather data:** current conditions, 7-day history and forecast from <provider name>
 - **Background sync:** an `AsyncIOScheduler` job fetches fresh data every 30 minutes,
@@ -98,9 +98,9 @@ pytest
 
 ## Roadmap
 
-- [ ] Dockerfile + docker-compose
+- [ x ] Dockerfile + docker-compose
 - [ ] PostgreSQL instead of SQLite
-- [ ] CI with GitHub Actions
+- [ x ] CI with GitHub Actions
 - [ ] Rate limiting on auth routes
 
 ## License
